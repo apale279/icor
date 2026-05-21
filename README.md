@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# INVESTIGATIO CORDIS — Database Clinico
 
-## Getting Started
+Applicazione React per la raccolta dati clinici di pazienti
+con arresto cardiaco e/o ECMO.
 
-First, run the development server:
+## Stack tecnologico
+- React + Vite
+- Firebase Firestore (database)
+- Firebase Authentication
+- Vercel (hosting)
 
+## Setup locale
+
+### 1. Clona il repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone [url-repository]
+cd [nome-cartella]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Installa le dipendenze
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Configura Firebase
+Copia `.env.example` in `.env.local` (Vite legge anche `.env`):
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Apri `.env.local` e compila tutte le variabili con i valori
+del tuo progetto Firebase (vedi sezione Firebase Setup).
+Dopo ogni modifica alle variabili, **riavvia** `npm run dev`.
 
-## Learn More
+### 4. Avvia in locale
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+L'app sarà disponibile su http://localhost:5173
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Firebase Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Crea il progetto
+1. Vai su https://firebase.google.com
+2. Clicca "Aggiungi progetto"
+3. Scegli un nome (es: cardicu-db)
+4. Disabilita Google Analytics (non necessario)
+5. Clicca "Crea progetto"
 
-## Deploy on Vercel
+### Configura Firestore
+1. Nel menu laterale: Build → Firestore Database
+2. Clicca "Crea database"
+3. Scegli "Inizia in modalità produzione"
+4. Scegli la region: eur3 (europe-west)
+5. Clicca "Avanti" poi "Crea"
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Configura le regole Firestore
+1. Vai su Firestore → Regole
+2. Sostituisci il contenuto con le regole del file
+   `firestore.rules` incluso nel progetto
+3. Clicca "Pubblica"
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Configura Authentication
+1. Nel menu laterale: Build → Authentication
+2. Clicca "Inizia"
+3. Vai su Sign-in method
+4. Abilita "Email/Password"
+5. Salva
+
+### Ottieni le credenziali
+1. Vai su Impostazioni progetto (icona ingranaggio)
+2. Scorri fino a "Le tue app"
+3. Clicca "</>" per aggiungere un'app web
+4. Dai un nickname (es: cardicu-web)
+5. NON spuntare Firebase Hosting
+6. Clicca "Registra app"
+7. Copia i valori di firebaseConfig nel file `.env`
+
+## Deploy su Vercel
+
+### Prima volta
+1. Vai su https://vercel.com
+2. Clicca "Add New Project"
+3. Importa il repository GitHub del progetto
+4. Nella sezione "Environment Variables" aggiungi
+   tutte le variabili `VITE_FIREBASE_*` con i valori
+   del tuo progetto Firebase
+5. Clicca "Deploy"
+
+### Deploy successivi
+Ogni push sul branch main fa deploy automatico.
+Non serve fare nulla manualmente.
+
+### Variabili d'ambiente su Vercel
+Le variabili devono essere aggiunte su Vercel con
+gli stessi nomi esatti del file `.env`:
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+- `VITE_GOOGLE_MAPS_API_KEY` (opzionale, per distanza chiamate AREU)
+
+## Google Maps Setup (opzionale)
+
+Il calcolo automatico della distanza (chiamate AREU → IRCCS San Gerardo Monza) richiede una Google Maps API key.
+
+1. Vai su https://console.cloud.google.com
+2. Abilita **Distance Matrix API**
+3. Crea una API key
+4. Aggiungi `VITE_GOOGLE_MAPS_API_KEY=la_tua_key` in `.env.local`
+5. Su Vercel aggiungi la stessa variabile in Settings → Environment Variables
+
+Se la key non è presente, il campo distanza resta modificabile manualmente.
+
+## Modulo Chiamate AREU
+
+Registro chiamate ECMO dalla centrale AREU: route `/chiamate`, collection Firestore `chiamate/{chiamataId}` (ID formato `C_YYYY_NNN`).
+
+## Struttura database
+Vedi `SCHEMA.md` per la struttura completa
+del database Firestore con tutte le 23 collezioni
+e i 492 campi.

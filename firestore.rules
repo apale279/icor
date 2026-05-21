@@ -1,0 +1,122 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Funzione helper: verifica che l'utente sia autenticato
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Funzione helper: verifica che l'utente sia autenticato
+    // e che il suo token non sia scaduto da più di 1 ora
+    function isRecentlyAuthenticated() {
+      return isAuthenticated() &&
+        request.auth.token.auth_time >
+        (request.time.toMillis() / 1000) - 3600;
+    }
+
+    // Collezione pazienti e tutte le sub-collections
+    // Solo utenti autenticati possono leggere e scrivere
+    match /pazienti/{patientId} {
+      allow read, write: if isAuthenticated();
+
+      // Sub-collections 1:1 livello paziente
+      match /anamnesi/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /arresto_cardiaco/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /valutazione_ps/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /outcome/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // Sub-collections 1:N livello paziente
+      match /valutazioni_lab/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /valutazioni_vent/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /valutazioni_neuro/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /coronarografia/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+      match /infezioni/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // Metadati UI (origini campi Gemini / manuali per sezione)
+      match /ui_meta/{docId} {
+        allow read, write: if isAuthenticated();
+      }
+
+      // ECMO run e tutte le sue sub-collections
+      match /ecmo_run/{runId} {
+        allow read, write: if isAuthenticated();
+
+        match /equipment/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /cannule/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /diagnosi/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /ecls_care/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /pre_ecls_support/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /pre_ecls/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /assessment_24h/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /cardiologia/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /cath_lab/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /chirurgia_cardiaca/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /procedure/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+        match /complicanze/{docId} {
+          allow read, write: if isAuthenticated();
+        }
+      }
+    }
+
+    // Contatori patient_id (es: counters/patients_2025) — richiesto da generatePatientId()
+    match /counters/{counterId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Chiamate AREU ECMO
+    match /chiamate/{chiamataId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Impostazioni app (configurazione campi AI, ecc.)
+    match /settings/{document=**} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Tutto il resto è negato esplicitamente
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
